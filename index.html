@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beary Happy Colors</title>
+<meta name="claude:search" content="Beary Happy Colors, an interactive coloring book of 50 teddy bear pictures: picnics, campfires, a marching band, an astronaut and more. Pages curl and turn like a real book when a corner is dragged or an arrow is tapped. Tap a space to fill it, or draw with crayon and marker. Rainbow desk, picnic cover with a bear family, two rows of crayons.">
+<meta name="description" content="Beary Happy Colors: 50 cuddly bear pictures to color online in a book with pages that really turn.">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Luckiest+Guy&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd35a,#2a1450);--grad:light-dark(linear-gradient(135deg,#ff6fb5 0%,#ffb03b 35%,#ffe14d 60%,#3fe0d0 85%,#38b6ff 100%),linear-gradient(135deg,#5a1e6e,#1d2f6b 60%,#0e4a5a));--ink:light-dark(#3d2410,#fff6d6);--dock:light-dark(#fff,#2b1a3f);--on:light-dark(#e8443a,#ffd93b);--onink:light-dark(#fff,#3d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--grad);color:var(--ink);font:500 16px/1.3 Fredoka,"Trebuchet MS",sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:12px;padding:0 10px;touch-action:manipulation}
+button svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+button:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:4px;padding:8px 16px 0}
+h1{font:400 25px/1 "Luckiest Guy",Fredoka,sans-serif;letter-spacing:.03em;padding-top:5px;margin:0;flex:1}
+header button{display:flex;align-items:center;gap:7px}
+@media(max-width:780px){header span{display:none}}@media(max-width:560px){h1{font-size:20px}header{padding-inline:12px 4px;gap:0}}
+main{position:relative;touch-action:none}
+#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#nav{position:absolute;inset:auto 0 2px;display:flex;justify-content:center;align-items:center;gap:8px;pointer-events:none}
+#nav button{pointer-events:auto;display:grid;place-items:center;width:48px}
+#where{min-width:168px;text-align:center}#nav button,#where{background:var(--dock);border-radius:22px}#where{padding:11px 14px}#nav{bottom:6px}
+</style>
+<header><h1>Beary Happy Colors</h1>
+<button id="pick" aria-label="All pictures"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg><span>All pictures</span></button>
+<button id="view" aria-label="Show one page or two"><svg viewBox="0 0 24 24"><path d="M12 6v14M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/></svg><span id="viewt">One page</span></button>
+<button id="snd" aria-pressed="true" aria-label="Page-turn sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path id="wave" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg><span>Sound</span></button>
+<button id="save" hidden aria-label="Save this page as a picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg><span>Save picture</span></button>
+<button id="print" hidden aria-label="Print this picture"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7Z"/></svg><span>Print</span></button>
+</header>
+<main><canvas id="stage" role="img" aria-label="Coloring book. Use the arrow buttons or arrow keys to turn pages."></canvas>
+<div id="nav"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span id="where" aria-live="polite">Drag the corner to open</span><button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</main>
+<style>
+footer{background:var(--dock);padding:8px max(12px,calc(50vw - 560px)) 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;justify-content:center}
+.g{display:flex;align-items:center;gap:2px}
+.g button{display:flex;align-items:center;gap:6px}
+.g button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#size{width:96px;height:44px;accent-color:var(--on)}
+#box{display:grid;grid-template-columns:repeat(25,minmax(0,44px));width:100%;justify-content:center;height:62px;overflow:clip;padding-top:4px}
+#box button,#box label{position:relative;padding:0;height:78px;transform:translateY(16px);transition:transform .15s;border-radius:8px;display:block;cursor:pointer}
+#box [aria-pressed=true]{transform:none}
+#box button:hover,#box label:hover{transform:translateY(8px)}#box [aria-pressed=true]:hover{transform:none}
+#box svg{width:100%;height:78px;stroke:#3d2410;stroke-width:2}
+#box input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#box :focus-visible{outline-offset:-3px}#box label:focus-within{transform:none}
+@media(max-width:1000px){#box{grid-template-columns:repeat(13,minmax(0,1fr));height:108px;grid-auto-rows:50px}#box button,#box label{height:50px;overflow:hidden;transform:translateY(10px)}}
+@media(max-width:860px){.g span{display:none}.g button{width:44px;justify-content:center}footer{gap:2px 8px}}
+@media(max-width:560px){#box{grid-template:repeat(2,50px)/none;grid-auto-flow:column;grid-auto-columns:42px;justify-content:start;overflow:auto clip;overflow-x:auto;overflow-y:hidden;height:112px;scrollbar-width:thin}.g button{width:40px;padding:0}#size{width:66px}footer{padding-inline:8px}}
+@media(max-height:560px){header{padding-top:2px}#box{height:48px}}
+dialog{border:0;padding:0;border-radius:22px;background:var(--dock);color:var(--ink);width:min(1000px,calc(100vw - 24px));max-height:min(88vh,900px);overflow:auto}
+dialog::backdrop{background:rgb(43 20 30/.6)}
+dialog div{position:sticky;top:0;z-index:1;background:var(--dock);display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px 18px}
+h2{font:400 26px/1 "Luckiest Guy",Fredoka,sans-serif;margin:0;padding-top:5px;letter-spacing:.03em}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:4px 16px 18px;margin:0;list-style:none}
+#grid button{width:100%;height:100%;padding:0 0 4px;font-size:14px;line-height:1.2;display:flex;flex-direction:column;gap:6px;position:relative}
+#grid i{display:block;width:100%;aspect-ratio:200/218;border-radius:14px;background:#fff url(thumbs.jpg);background-size:1000% 500%;border:3px solid #3d2410}
+#grid button:hover i{border-color:#e8443a}
+#grid .st::after{content:"Started";position:absolute;top:9px;left:9px;background:#e8443a;color:#fff;border-radius:9px;padding:3px 8px;font-size:13px}
+#paper{display:none}
+@media print{@page{margin:.5in}body{display:block;background:none;overflow:visible}body>*{display:none!important}body>#paper{display:block!important;text-align:center}#paper img{max-width:100%;max-height:9.6in}}
+</style>
+<footer><div class="g" id="tools"></div>
+<div class="g"><input id="size" type="range" min="6" max="60" value="22" aria-label="Brush size"><button id="inside" aria-pressed="true" aria-label="Stay inside the lines"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 15c2-6 3 2 5-3s3 1 5-3"/></svg><span>Stay inside lines</span></button></div>
+<div class="g"><button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg></button><button id="clear" aria-label="Clear the page"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Clear page</span></button></div>
+<div id="box" role="group" aria-label="Crayon colors"></div></footer>
+<dialog id="all" aria-labelledby="allh"><div><h2 id="allh">Pick a picture</h2><button id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><ul id="grid"></ul></dialog>
+<div id="paper"></div>
+<script>
+/* ---------- The 50 pictures. Each p/NN.png holds the line art (blue channel) and its numbered color areas (red + 256 x green). ---------- */
+const PICS=[[1, "Polar Bear Family Cuddle on Ice Floe"], [2, "Joyful Jumping Bear"], [3, "Cookie-Bearing Teddy Bear Chef"], [4, "Happy Bear with Honey Jar"], [5, "Kawaii Bear Hugging Hearts"], [6, "Smiling Bear Family by the Pond"], [8, "Cuddly Bear Family"], [10, "Smiling Teddy Bear with Daisy"], [11, "Waving Bear and Friendly Bees"], [12, "Cuddly Bears and Butterflies"], [13, "Happy Bear's Fishy Stream Adventure"], [14, "Teddy Bear Doctor with Medical Kit"], [15, "Friendly Teddy Bear Police Officer"], [16, "Happy Bear Family"], [17, "Campfire Bear Adventure"], [18, "Cheerful Bear Hiking Adventure"], [19, "Teddy Bear Tea Party"], [20, "Teddy Bear Soccer"], [21, "Happy Bear Family Garden Adventure"], [22, "Teddy Bear Firefighter Rescue Scene"], [23, "Happy Teddy Bear Bicycle Ride"], [24, "Teddy Bear Picnic"], [25, "Cute Bear Picnic Under a Leafy Tree"], [26, "Cute Teddy Bear Classroom"], [27, "Joyful Bear Playground Slide"], [28, "Cheerful Bear Baker's Cookie Kitchen"], [29, "Cuddly Teddy Bear Family Portrait"], [30, "Teddy Bear Family Picnic Fun"], [31, "Kissing Teddy Bear"], [32, "Smiling Bear in a Flower Pot"], [33, "Teddy Bear Builds a Sandcastle"], [34, "Joyful Teddy Bear Hug"], [35, "Happy Bear's Campfire Adventure"], [36, "Happy Bear Flying a Kite"], [37, "Kawaii Bear Teacher Classroom Scene"], [38, "Teddy Bear's Flower Garden Adventure"], [39, "Kawaii Teddy Bear Soccer Game"], [40, "Hopping Teddy Bear Friends"], [41, "Teddy Bear Soccer Friends"], [42, "Cheerful Teddy Bear Bicycle Ride"], [43, "Cute Bear Reading in a Cozy Library"], [44, "Cheerful Teddy Bear Marching Band"], [45, "Happy Bear Family Feast"], [46, "Sailor Bear's Sunny Sea Adventure"], [47, "Joyful Teddy Bear Rainy Day"], [48, "Teddy Bear Astronaut in Space"], [49, "Celebrating Bear's Birthday Bash"], [50, "Teddy Bear Artist"], [51, "Cozy Bear and Snowman Snow Day"], [53, "Teddy Bear's Starry Bedtime Story"]];
+const INK='#3d2410',PAPER='#fffdf8',W=1000,H=1244,K=W/600,LAST=PICS.length+3,HALF=(LAST+1)/2; // faces: 0 cover, 1 name page, 2.. pictures, then The end, back cover
+const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},cx=c=>c.getContext('2d');
+const faces=Array.from({length:LAST+1},(_,i)=>{const p=PICS[i-2];return{i,id:p?p[0]:i==1?'name':'end',n:p?`Picture ${i-1}`:i==0?'Cover':i==1?'Name page':i==LAST?'Back cover':'The end',title:p?p[1]:'',color:i>0&&i<LAST,dirty:0}});
+const blank=mk(4,4);{const g=cx(blank);g.fillStyle=PAPER;g.fillRect(0,0,4,4)}
+const bmp=async u=>{const a=await fetch(u,{cache:'no-cache'});if(!a.ok)throw Error(u);return createImageBitmap(await a.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})};
+function text(g,s,x,y,size,fill,font='Fredoka',stroke=0,max=860){const set=z=>g.font=`${font=='Fredoka'?600:400} ${z}px "${font}","Trebuchet MS",sans-serif`;set(size);const w=g.measureText(s).width;if(w>max)set(size*max/w);g.textAlign='center';g.lineJoin='round';if(stroke){g.strokeStyle=INK;g.lineWidth=stroke;g.strokeText(s,x,y)}g.fillStyle=fill;g.fillText(s,x,y)}
+const heart=(g,x,y,s,line)=>{g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.moveTo(0,40);g.bezierCurveTo(-62,0,-44,-46,-18,-42);g.bezierCurveTo(-6,-40,0,-30,0,-24);g.bezierCurveTo(0,-30,6,-40,18,-42);g.bezierCurveTo(44,-46,62,0,0,40);g.closePath();g.restore();g.lineWidth=line;g.strokeStyle='#000';g.stroke()};
+async function coverFace(f){const c=mk(),g=cx(c),back=f.i>0,m=await bmp(back?'back.png':'cover.jpg');g.imageSmoothingQuality='high';if(!back){g.drawImage(m,0,0,W,H);f.comp=c;f.ready=1;return}
+ g.fillStyle=back?'#e8443a':'#3a7bd5';g.fillRect(0,0,W,H);g.fillStyle=back?'#f0625a':'#4f8fe6';for(let i=0;i<18;i++){const a=i*Math.PI/9;g.beginPath();g.moveTo(W/2,back?560:800);g.arc(W/2,back?560:800,1500,a,a+Math.PI/18);g.fill()}
+ if(back){const w=820,h=w*m.height/m.width;g.drawImage(m,(W-w)/2,110,w,h);text(g,'Beary Happy Colors',W/2,1120,92,'#ffd93b','Luckiest Guy',20)}
+ f.comp=c;f.ready=1}
+const inkFrom=m=>{const t=mk(m.width,m.height),q=t.getContext('2d',{willReadFrequently:true});q.drawImage(m,0,0);const d=q.getImageData(0,0,m.width,m.height),a=d.data,N=m.width*m.height,lab=new Uint16Array(N);
+ for(let p=0,i=0;p<N;p++,i+=4){lab[p]=a[i]+256*a[i+1];a[i+3]=255-a[i+2];a[i]=a[i+1]=a[i+2]=12}q.putImageData(d,0,0);return{t,lab}};
+async function buildFace(f){
+ if(!f.color)return coverFace(f);
+ const pic=f.i>1&&f.i<LAST-1,m=await bmp(`p/${String(pic?f.id:f.i==1?5:31).padStart(2,'0')}.png`),{t,lab}=inkFrom(m);
+ const line=mk(),q=cx(line);q.imageSmoothingQuality='high';
+ if(pic){
+  const s=Math.min(930/m.width,1018/m.height),w=Math.round(m.width*s),h=Math.round(m.height*s),x=(W-w)>>1,y=36+((1018-h)>>1);
+  q.drawImage(t,x,y,w,h);q.strokeStyle=INK;q.lineWidth=6;q.lineJoin='round';q.strokeRect(x,y,w,h);
+  text(q,f.title,W/2,1126,50,INK,'Fredoka',0,900);text(q,String(f.i-1),W/2,1200,38,INK);
+  f.art={lab,mw:m.width,mh:m.height,x,y,w,h};
+ }else{
+  q.strokeStyle='#000';q.lineJoin='round';q.lineWidth=7;q.beginPath();q.roundRect(40,40,W-80,H-80,40);q.stroke();
+  if(f.i==1){text(q,'This book belongs to',W/2,170,74,INK,'Luckiest Guy');q.lineWidth=5;q.beginPath();q.moveTo(150,350);q.lineTo(850,350);q.stroke();q.drawImage(t,155,440,690,690*m.height/m.width)}
+  else{text(q,'The end',W/2,190,120,INK,'Luckiest Guy');q.drawImage(t,120,290,760,760*m.height/m.width)}
+  const a=line.getContext('2d').getImageData(0,0,W,H).data,wall=new Uint8Array(W*H);for(let p=0;p<W*H;p++)wall[p]=a[p*4+3]>110?1:0;f.wall=wall}
+ f.line=line;f.paint=mk();f.comp=mk();f.lab=null;await restore(f);f.ready=1;compose(f)}
+function unload(f){if(timers[f.i])store(f,1);f.ready=0;f.line=f.paint=f.comp=f.lab=f.wall=f.art=null}
+let loading=0;const near=()=>{const c=flip?flip.b:cur,o=[];for(const n of[c,c+1,c-1])if(n>=0&&n<=last())for(const i of two?[2*n,2*n-1]:[n])if(i>=0&&i<=LAST)o.push(i);return o};
+async function ensure(){if(loading)return;loading=1;try{for(;;){const w=near(),i=w.find(i=>!faces[i].ready);
+  for(const f of faces)if(f.ready&&f.i&&f.i<LAST&&!w.includes(f.i)&&stroke?.f!=f&&!(flip&&Object.values(sides(flip)).includes(f.i)))unload(f);
+  if(i==null)break;await buildFace(faces[i]);draw();ui();await new Promise(r=>setTimeout(r,30))}}catch(e){console.error(e);say(location.protocol=='file:'?'Put this folder online to see the pictures':'A picture did not load. Check your connection.')}loading=0}
+function artLabels(f){ // the book's own color areas, scaled to the page; ink is shared out to the nearest area so no white gaps show
+ const{lab,mw,mh,x,y,w,h}=f.art,L=new Int32Array(W*H),st=new Int32Array(W*H);L.fill(70000);
+ for(let Y=0;Y<h;Y++){const sy=Math.min(mh-1,(Y+.5)*mh/h|0)*mw,o=(Y+y)*W+x;for(let X=0;X<w;X++)L[o+X]=lab[sy+Math.min(mw-1,(X+.5)*mw/w|0)]}
+ grow(L,st);return L}
+function grow(L,st){let h=0,t=0;for(let p=0;p<W*H;p++)if(L[p])st[t++]=p;
+ while(h<t){const p=st[h++],x=p%W,v=L[p];if(x&&!L[p-1]){L[p-1]=v;st[t++]=p-1}if(x<W-1&&!L[p+1]){L[p+1]=v;st[t++]=p+1}if(p>=W&&!L[p-W]){L[p-W]=v;st[t++]=p-W}if(p<W*(H-1)&&!L[p+W]){L[p+W]=v;st[t++]=p+W}}}
+function labels(f){ // number every closed area, then grow areas under the ink so no white gaps show
+ if(f.lab)return f.lab;if(f.art)return f.lab=artLabels(f);const L=new Int32Array(W*H),w=f.wall,st=new Int32Array(W*H);let n=0;
+ for(let s=0;s<W*H;s++){if(w[s]||L[s])continue;n++;let k=0;st[k++]=s;L[s]=n;while(k){const p=st[--k],x=p%W;
+  if(x&&!w[p-1]&&!L[p-1]){L[p-1]=n;st[k++]=p-1}if(x<W-1&&!w[p+1]&&!L[p+1]){L[p+1]=n;st[k++]=p+1}
+  if(p>=W&&!w[p-W]&&!L[p-W]){L[p-W]=n;st[k++]=p-W}if(p<W*(H-1)&&!w[p+W]&&!L[p+W]){L[p+W]=n;st[k++]=p+W}}}
+ grow(L,st);
+ f.wall=null;return f.lab=L}
+function areaMask(f,x,y,hex='#000000'){ // one area as a solid-color canvas, plus its bounds
+ const L=labels(f),v=L[(y|0)*W+(x|0)],m=mk(),g=cx(m),d=g.createImageData(W,H),u=new Uint32Array(d.data.buffer),n=parseInt(hex.slice(1),16),c=(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0;
+ let a=W,b=H,e=0,h=0;for(let p=0;p<W*H;p++)if(L[p]==v){u[p]=c;const X=p%W,Y=p/W|0;if(X<a)a=X;if(X>e)e=X;if(Y<b)b=Y;if(Y>h)h=Y}
+ g.putImageData(d,0,0);return{m,box:[a,b,e-a+1,h-b+1]}}
+
+/* ---------- Painting ---------- */
+let tool='fill',color='#e8443a',brush=22,inside=true,stroke=null;const undo=[],redo=[];
+const live=mk(),lg=cx(live);
+function compose(f){const g=cx(f.comp);g.globalCompositeOperation='source-over';g.fillStyle=PAPER;g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='multiply';g.drawImage(f.paint,0,0);
+ if(stroke&&stroke.f==f&&stroke.tool!='eraser')g.drawImage(masked(),0,0);g.globalCompositeOperation='source-over';g.drawImage(f.line,0,0)}
+const mtmp=mk(),mg=cx(mtmp);
+function masked(){if(!stroke.mask)return live;mg.globalCompositeOperation='copy';mg.drawImage(live,0,0);mg.globalCompositeOperation='destination-in';mg.drawImage(stroke.mask,0,0);return mtmp}
+const crop=(c,[x,y,w,h])=>{const o=mk(w,h);cx(o).drawImage(c,-x,-y);return o};
+function put(f,box,c){const g=cx(f.paint);g.clearRect(...box);g.drawImage(c,box[0],box[1])}
+function commit(f,box,fn){const b=crop(f.paint,box);fn(cx(f.paint));undo.push({f,box,b,a:crop(f.paint,box)});let px=0,n=undo.length;while(n&&px<1.4e7)px+=undo[--n].box[2]*undo[n].box[3];undo.splice(0,n);redo.length=0;changed(f)}
+function changed(f){compose(f);store(f);ui();draw()}
+const noise=mk(128,128);{const g=cx(noise),d=g.createImageData(128,128);let s=7;for(let i=0;i<128*128;i++){s=(s*16807)%2147483647;const r=s/2147483647;d.data[i*4+3]=r<.2?20:r<.45?120:225}g.putImageData(d,0,0)}
+function crayonInk(hex){const c=mk(128,128),g=cx(c);g.fillStyle=hex;g.fillRect(0,0,128,128);g.globalCompositeOperation='destination-in';g.drawImage(noise,0,0);return lg.createPattern(c,'repeat')}
+function startStroke(f,x,y){
+ if(tool=='fill'){if(f.art&&labels(f)[(y|0)*W+(x|0)]==70000)return;const{m,box}=areaMask(f,x,y,color);commit(f,box,g=>g.drawImage(m,0,0));return}
+ lg.globalCompositeOperation='source-over';lg.clearRect(0,0,W,H);
+ stroke={f,tool,x,y,mask:inside?areaMask(f,x,y).m:null,box:[x,y,x,y],base:tool=='eraser'?crop(f.paint,[0,0,W,H]):null};
+ lg.strokeStyle=tool=='crayon'?crayonInk(color):tool=='eraser'?'#000':color;lg.lineCap=lg.lineJoin='round';lg.lineWidth=brush*K*(tool=='eraser'?1.5:1);moveStroke(x+.1,y)}
+function moveStroke(x,y){const s=stroke,mx=(s.x+x)/2,my=(s.y+y)/2;lg.globalCompositeOperation=s.tool=='crayon'?'source-over':'source-over';
+ lg.beginPath();lg.moveTo(s.lx??s.x,s.ly??s.y);lg.quadraticCurveTo(s.x,s.y,mx,my);lg.stroke();s.lx=mx;s.ly=my;s.x=x;s.y=y;const b=s.box;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);
+ if(s.tool=='eraser'){const g=cx(s.f.paint);g.globalCompositeOperation='copy';g.drawImage(s.base,0,0);g.globalCompositeOperation='destination-out';g.drawImage(masked(),0,0);g.globalCompositeOperation='source-over'}
+ s.f.dirty=1;draw()}
+function endStroke(){const s=stroke;if(!s)return;const r=lg.lineWidth,b=s.box,x=Math.max(0,b[0]-r|0),y=Math.max(0,b[1]-r|0),box=[x,y,Math.max(1,Math.min(W,b[2]+r|0)-x),Math.max(1,Math.min(H,b[3]+r|0)-y)];
+ if(s.tool=='eraser')put(s.f,[0,0,W,H],s.base);const m=masked();stroke=null;
+ commit(s.f,box,g=>{g.globalCompositeOperation=s.tool=='eraser'?'destination-out':'source-over';g.drawImage(m,0,0);g.globalCompositeOperation='source-over'})}
+
+/* ---------- Saving in this browser ---------- */
+let dbp;const idb=()=>dbp??=new Promise(r=>{try{const q=indexedDB.open('beary-happy-colors',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const timers={},mem=new Map(),tidied=new Set(),cutDone=new Set(),started=new Set();let old={};try{old=JSON.parse(localStorage.getItem('bcbn-v3')||'{}')}catch{}
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+function store(f,now){clearTimeout(timers[f.i]);started.add(f.id);const c=f.paint,go=()=>{delete timers[f.i];const b=new Promise(r=>c.toBlob(r));mem.set(f.id,b);b.then(async b=>{try{(await idb())?.transaction('p','readwrite').objectStore('p').put(b,f.id);if(JOINED[f.id])(await idb())?.transaction('p','readwrite').objectStore('p').put(1,(REDO.has(f.id)?'z':'y')+f.id);if(CUT[f.id])(await idb())?.transaction('p','readwrite').objectStore('p').put(1,'s'+f.id)}catch{}})};now?go():timers[f.i]=setTimeout(go,600)}
+// Pictures whose areas were joined after the first release: the areas to tidy once in coloring saved before that.
+const JOINED={"34": [34, 32, 21, 9, 23, 33, 4, 12], "35": [34, 7, 16, 1, 33, 70, 68, 17], "39": [27, 52, 45, 64, 72, 80, 85, 91, 83, 5], "49": [2, 111, 119, 95, 86, 48, 105, 146, 36, 41, 34, 5, 20, 130, 149, 70, 28], "26": [42, 45, 77, 87, 95, 90, 35, 101, 3, 114, 34, 6, 13, 102, 78, 24, 28], "38": [2, 28, 60, 48, 57, 5, 11, 14, 36, 95, 56, 83, 80, 47, 94, 16, 17], "43": [68, 61, 65, 71, 63, 110, 111, 108, 24, 28, 39, 67, 62, 72, 70, 109, 106, 112, 120, 133, 142, 127, 89, 140, 131, 2, 3, 1, 22, 35], "37": [64, 75, 48, 36, 49, 67, 24, 3], "45": [1, 52, 8, 50, 96, 125, 4, 28, 11, 39, 9, 18, 31, 37, 32, 59, 64, 169, 95, 77, 73, 99, 74, 101, 114, 123, 152, 156], "31": [1, 41, 42, 22, 2, 8], "21": [4, 16, 36], "24": [3, 37, 45, 46, 67, 13, 16, 20, 24], "30": [3, 220, 57, 43, 44, 141, 139, 12, 16, 47, 27, 25, 65, 66, 46, 83, 71, 103, 92, 95, 80, 102, 133, 98, 163, 192, 142, 233, 234], "41": [1, 50, 46, 47, 66, 53, 54, 69, 104, 112, 88, 102, 22, 30, 23, 31, 35, 89, 79], "28": [60, 105, 112, 73, 2, 37], "33": [22, 48, 56, 31, 5, 10, 11, 28, 55], "22": [1, 52, 81, 54, 90, 101, 103, 107, 109, 3, 15], "44": [1, 3, 9, 15, 29, 38, 86, 99, 112, 115, 121, 146, 251, 89, 69, 61, 54, 184, 175, 180, 185, 167, 164, 234, 248, 246, 245, 187, 177, 183, 224, 236, 126, 24, 134, 135, 2, 71, 65, 103, 227, 230, 241, 206, 43, 59, 37, 252, 4, 6, 75, 149, 150, 199, 197, 182, 171, 257], "42": [1, 49, 78, 33, 30, 59, 3, 11, 44, 66, 74, 80, 103, 89, 90, 57, 17], "23": [1, 25, 24, 57, 3, 7, 10], "50": [1, 45, 34, 32, 3, 10], "27": [2, 57, 41, 68, 37], "12": [2, 40, 56], "3": [36, 38, 2, 5], "14": [24, 58, 62, 25, 12, 13], "15": [27, 48, 42, 29, 7, 33, 1, 12], "17": [40, 33, 7, 10, 1, 16], "18": [30, 26, 33, 61, 6, 10, 9], "19": [2, 23, 1, 10, 7], "20": [34, 8, 17, 1, 22], "25": [5, 59, 17, 37], "29": [41, 54, 47, 74, 104, 92, 94, 35, 51, 3, 8, 36, 1, 14, 17, 58, 57], "36": [38, 63, 10, 77, 83, 78, 18], "40": [44, 33, 56, 42, 99, 81, 92, 93, 103, 98, 97, 87, 8, 10, 1, 14, 20], "46": [48, 46, 55, 27], "47": [43, 56, 27, 79, 87, 22], "48": [88, 57, 65, 85, 60, 10, 18], "51": [83, 64, 75, 112, 120, 115, 126, 9, 8, 61, 55, 73, 71, 26], "1": [4, 6, 1], "2": [5], "4": [2], "5": [4], "6": [3, 14], "8": [5, 14], "10": [2, 25], "11": [20, 1], "13": [3, 43], "16": [5, 27, 1], "32": [5], "53": [32, 51, 68]},REDO=new Set([30, 33, 34, 38, 42, 44, 45]);
+async function saved(k){try{const d=await idb();if(d)return await new Promise(r=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch{}}
+// Small leftovers of an older color along the edge of an area take the color of that area.
+function specks(L,u){const C=new Map(),N=W*H;for(let p=0;p<N;p++){const v=L[p];if(v==70000)continue;let c=C.get(v);if(!c)C.set(v,c={n:0,m:new Map()});c.n++;c.m.set(u[p],(c.m.get(u[p])||0)+1)}
+ const D=new Map();for(const[v,c]of C){const t=[...c.m].sort((a,b)=>b[1]-a[1])[0];if(t[1]<c.n&&t[1]>=c.n*.85)D.set(v,t[0])}
+ const seen=new Uint8Array(N);let hit=0;for(let s=0;s<N;s++){const v=L[s];if(seen[s]||!D.has(v)||u[s]==D.get(v))continue;const q=[s],t=D.get(v);seen[s]=1;let edge=0;
+  for(let i=0;i<q.length;i++){const p=q[i],x=p%W;for(const[o,ok]of[[-1,x>3],[1,x<W-4],[-W,p>=4*W],[W,p<N-4*W]])if(ok){const r=p+o;if(L[p+3*o]!=v||L[r]!=v)edge=1;if(L[r]==v&&!seen[r]&&u[r]!=t){seen[r]=1;q.push(r)}}}
+  if(edge&&q.length<=250){for(const p of q)u[p]=t;hit=1}}return hit}
+async function tidy(f){const J=JOINED[f.id];if(!J||tidied.has(f.id))return;tidied.add(f.id);if(await saved((REDO.has(f.id)?'z':'y')+f.id))return;
+ const L=labels(f),g=cx(f.paint),d=g.getImageData(0,0,W,H),u=new Uint32Array(d.data.buffer);let hit=0;
+ for(const v of J){const n=new Map();let all=0,full=0;for(let p=0;p<W*H;p++)if(L[p]==v){all++;if(u[p]>>>24==255){full++;n.set(u[p],(n.get(u[p])||0)+1)}}
+  if(!all||!full)continue;const top=[...n].sort((a,b)=>b[1]-a[1])[0],mixed=[...n].filter(e=>e[1]>all*.02).length>1;if(top[1]==all||full<all*(mixed?.1:.5))continue;
+  const flat=new Set([...n].filter(e=>e[1]>all*.002).map(e=>e[0]));for(let p=0;p<W*H;p++)if(L[p]==v&&(u[p]>>>24==0||flat.has(u[p]))){u[p]=top[0];hit=1}}
+ if(REDO.has(f.id)&&specks(L,u))hit=1;
+ if(hit)g.putImageData(d,0,0);store(f,1)}
+// Areas cut out of a larger one later: in older coloring, empty them once if they only hold the larger area's color.
+const CUT={"44":{from:1,to:[75]},"33":{from:11,to:[56, 57]},"45":{from:31,to:[28]},"51":{from:27,to:[9]},"34":{from:46,to:[63]},"39":{from:62,to:[89]},"49":{from:2,to:[34,36,41]},"38":{from:2,to:[95]},"31":{from:1,to:[41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52]},"12":{from:2,to:[54, 95, 99, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136]},"22":{from:52,to:[111, 112, 113, 114]}};
+async function cut(f){const c=CUT[f.id];if(!c||cutDone.has(f.id))return;cutDone.add(f.id);if(await saved('s'+f.id))return;
+ const L=labels(f),g=cx(f.paint),d=g.getImageData(0,0,W,H),u=new Uint32Array(d.data.buffer),n=new Map();for(let p=0;p<W*H;p++)if(L[p]==c.from&&u[p])n.set(u[p],(n.get(u[p])||0)+1);
+ const top=[...n].sort((a,b)=>b[1]-a[1])[0];if(top){const to=new Set(c.to);for(let p=0;p<W*H;p++)if(u[p]==top[0]&&to.has(L[p]))u[p]=0;g.putImageData(d,0,0)}store(f,1)}
+async function restore(f){let b=await mem.get(f.id);if(!b)try{const d=await idb();if(d)b=await new Promise(r=>{const q=d.transaction('p').objectStore('p').get(f.id);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch{}
+ if(b){try{cx(f.paint).drawImage(await createImageBitmap(b),0,0)}catch{}await tidy(f);await cut(f);return}
+ const o=old[f.id]?.f;if(!o||!f.art||!Object.keys(o).length)return; // coloring saved by the first version of this website
+ const L=labels(f),g=cx(f.paint),d=g.createImageData(W,H),u=new Uint32Array(d.data.buffer),C={};for(const k in o){const h=typeof o[k]=='string'?o[k]:OLD[o[k]];if(h){const n=parseInt(h.slice(1),16);C[k]=(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0}}
+ for(let p=0;p<W*H;p++)if(C[L[p]])u[p]=C[L[p]];g.putImageData(d,0,0);await tidy(f);await cut(f)}
+idb().then(d=>{if(d){const q=d.transaction('p').objectStore('p').getAllKeys();q.onsuccess=()=>q.result.forEach(k=>started.add(k))}});for(const k in old)if(Object.keys(old[k].f||{}).length)started.add(+k);
+addEventListener('visibilitychange',()=>{if(document.hidden)for(const i in timers)store(faces[i],1)});
+
+/* ---------- The book: page turns are drawn as a curling sheet, strip by strip ---------- */
+const $=i=>document.getElementById(i),cv=$('stage'),sg=cv.getContext('2d');
+let two=innerWidth>=640&&innerWidth>innerHeight*.8,cur=0,flip=null,vw=0,vh=0,pw=0,ph=0,ox=0,oy=0,queued=0; // cur: leaves turned (two pages) or face shown (one page)
+const last=()=>two?HALF:LAST,
+ sides=f=>{const a=Math.min(f.a,f.b),b=Math.max(f.a,f.b);return two?{l:2*a-1,front:2*a,back:2*b-1,r:2*b}:{l:-1,front:a,back:-1,r:b}}, // what lies under and on the turning sheet
+calm=matchMedia('(prefers-reduced-motion:reduce)');
+const ease=t=>t<.5?2*t*t:1-2*(1-t)**2;
+const N=56,BEND=.75;
+function sheet(p){const o=[[0,0]];let x=0,z=0;for(let i=0;i<N;i++){const s=(i+.5)/N,q=Math.PI*ease(Math.min(1,Math.max(0,p*(1+BEND)-BEND*(1-s))));x+=Math.cos(q)/N;z+=Math.sin(q)/N;o.push([x,z,q])}return o}
+const edge=Array.from({length:101},(_,i)=>sheet(i/100)[N][0]);
+const pFor=x=>{let a=0,b=100;while(b-a>1){const m=a+b>>1;edge[m]>x?a=m:b=m}return Math.min(1,Math.max(0,(a+(edge[a]-x)/Math.max(.001,edge[a]-edge[b]))/100))};
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);vw=r.width;vh=r.height;cv.width=vw*d;cv.height=vh*d;sg.setTransform(d,0,0,d,0,0);
+ const top=14,bot=60;ph=Math.min(vh-top-bot,(vw-28)/(two?2:1)*H/W);pw=ph*W/H;oy=top+(vh-top-bot-ph)/2;draw()}
+const shift=()=>{if(!two)return 0;const at=n=>n==0?-.5:n==HALF?.5:0;if(!flip)return at(cur);const a=at(Math.min(flip.a,flip.b)),b=at(Math.max(flip.a,flip.b));return a+(b-a)*ease(flip.p)};
+const spine=()=>two?vw/2+shift()*pw:(vw-pw)/2;
+function pg(f,x,side){if(f<0||f>LAST)return;sg.drawImage(faces[f].comp||blank,x,oy,pw,ph);const g=sg.createLinearGradient(side?x:x+pw,0,side?x+pw*.16:x+pw*.84,0);g.addColorStop(0,faces[f].color?'rgba(70,40,30,.30)':'rgba(0,0,0,.35)');g.addColorStop(.35,'rgba(70,40,30,.08)');g.addColorStop(1,'rgba(70,40,30,0)');sg.fillStyle=g;sg.fillRect(x,oy,pw,ph)}
+function stack(x,dir,n){for(let i=n;i>0;i--){sg.fillStyle=i%2?'#e9e0d2':'#fffdf8';sg.fillRect(dir>0?x+pw:x-i*2,oy+2,dir>0?i*2:2,ph-2)}}
+function ear(x,right){const s=pw*.085,b=oy+ph,e=right?x+pw:x,d=right?-1:1;sg.fillStyle='rgba(70,40,30,.18)';sg.beginPath();sg.moveTo(e+d*s*1.25,b);sg.lineTo(e,b-s*1.25);sg.lineTo(e,b);sg.fill();
+ sg.fillStyle='#e6d9c8';sg.beginPath();sg.moveTo(e+d*s,b+1);sg.lineTo(e-d,b-s);sg.lineTo(e-d,b+1);sg.fill();
+ sg.fillStyle='#fff';sg.strokeStyle='rgba(42,28,77,.45)';sg.lineWidth=1;sg.beginPath();sg.moveTo(e+d*s,b);sg.quadraticCurveTo(e+d*s*.82,b-s*.55,e+d*s*.95,b-s*.95);sg.quadraticCurveTo(e+d*s*.5,b-s*.85,e,b-s);sg.closePath();sg.fill();sg.stroke()}
+function render(){queued=0;for(const f of faces)if(f.dirty){if(f.ready&&f.color)compose(f);f.dirty=0}
+ sg.clearRect(0,0,vw,vh);const X=spine(),Z=flip&&sides(flip),l=flip?Z.l:two?2*cur-1:-1,r=flip?Z.r:two?2*cur:cur;
+ const L=l>=0,R=r<=LAST,sh=(a,w)=>{sg.save();sg.shadowColor='rgba(60,30,20,.38)';sg.shadowBlur=26;sg.shadowOffsetY=10*(sg.getTransform().a);sg.fillStyle='#fffdf8';sg.fillRect(a,oy,w,ph);sg.restore()};
+ if(L||R)sh(L?X-pw:X,(L?pw:0)+(R?pw:0));
+ const thick=n=>Math.min(6,Math.ceil(n/8));if(L&&l<LAST)stack(X-pw,-1,thick(l));if(R&&r>0&&r<LAST)stack(X,1,thick(LAST-r));
+ pg(l,X-pw,0);pg(r,X,1);
+ if(!flip){if(cur<last())ear(X,1);if(two?cur>0:0)ear(X-pw,0);return}
+ const o=sheet(flip.p),front=faces[Z.front].comp||blank,bk=faces[Z.back]?.comp||blank,D=6.5,cy=oy+ph/2;
+ let hi=0,lo=0;for(const a of o){hi=Math.max(hi,a[0]);lo=Math.min(lo,a[0])}
+ const lift=Math.sin(Math.PI*flip.p);sg.save();sg.beginPath();sg.rect(L||!two?X-pw:X,oy,(L?pw:two?0:pw)+(R?pw:0),ph);sg.clip();
+ if(R){const a=X+hi*pw,g=sg.createLinearGradient(a,0,a+pw*.28,0);g.addColorStop(0,`rgba(60,30,20,${.42*lift})`);g.addColorStop(1,'rgba(60,30,20,0)');sg.fillStyle=g;sg.fillRect(X,oy,a-X+pw*.28,ph)}
+ if(L){const a=X+lo*pw,g=sg.createLinearGradient(a,0,a-pw*.28,0);g.addColorStop(0,`rgba(60,30,20,${.42*lift})`);g.addColorStop(1,'rgba(60,30,20,0)');sg.fillStyle=g;sg.fillRect(a-pw*.28,oy,X-a+pw*.28,ph)}sg.restore();
+ const S=[];for(let i=0;i<N;i++)S.push(i);S.sort((a,b)=>o[a][1]+o[a+1][1]-o[b][1]-o[b+1][1]);
+ for(const i of S){const a=o[i],b=o[i+1],ka=D/(D-a[1]),kb=D/(D-b[1]),x0=X+a[0]*pw*ka,x1=X+b[0]*pw*kb,kk=(ka+kb)/2,h=ph*kk,y=cy-h/2,q=b[2],dp=cv.width/vw,m=Math.round(Math.min(x0,x1)*dp)/dp,w=Math.round(Math.max(x0,x1)*dp)/dp-m;if(w<=0)continue;
+  if(x1>=x0)sg.drawImage(front,i/N*front.width,0,front.width/N,front.height,m,y,w,h);else sg.drawImage(bk,(1-(i+1)/N)*bk.width,0,bk.width/N,bk.height,m,y,w,h);
+  const c=Math.cos(q),s=Math.sin(q);sg.fillStyle=c>=0?`rgba(60,30,20,${s*.30})`:`rgba(60,30,20,${s*.20})`;sg.fillRect(m,y,w,h);
+  if(c<0&&s>.15&&s<.8){sg.fillStyle=`rgba(255,255,255,${.22*(1-Math.abs(s-.45)/.35)})`;if(Math.abs(s-.45)<.35)sg.fillRect(m,y,w,h)}}
+}
+function draw(){if(!queued){queued=1;requestAnimationFrame(render)}}
+let ac,sound=true;function rustle(){if(!sound)return;try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume();const n=ac.sampleRate*.42,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*(Math.sin(Math.PI*t)**2*.5+(t>.78?.6*Math.exp(-(t-.78)*40):0))}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(1400,ac.currentTime);f.frequency.linearRampToValueAtTime(3600,ac.currentTime+.4);f.Q.value=.6;g.gain.value=.3;s.connect(f).connect(g).connect(ac.destination);s.start()}catch{}}
+function settle(to){const f=flip,from=f.p,t0=performance.now(),T=Math.max(220,900*Math.abs(to-from));f.auto=1;
+ const step=t=>{if(flip!=f)return;const u=Math.min(1,Math.max(0,(t-t0)/T));f.p=from+(to-from)*(from==0||from==1?ease(u):1-(1-u)**2);
+  if(u<1){render();requestAnimationFrame(step)}else{cur=to?Math.max(f.a,f.b):Math.min(f.a,f.b);flip=null;render();ui();arrived()}};
+ if(calm.matches){cur=to?Math.max(f.a,f.b):Math.min(f.a,f.b);flip=null;ui();draw();arrived()}else requestAnimationFrame(step)}
+function finish(){if(flip){const f=flip;if(f.auto)cur=f.to?Math.max(f.a,f.b):Math.min(f.a,f.b);flip=null}}
+function arrived(){ls('beary-page',two?2*cur:cur);ensure()}
+async function goTo(n){endStroke();finish();if(n<0||n>last()||n==cur){ui();draw();return}
+ const up=n>cur;flip={a:cur,b:n,p:up?0:1,to:up?1:0,auto:1};ui();const want=Object.values(sides(flip)).filter(i=>i>=0&&i<=LAST&&!faces[i].ready),f=flip;
+ if(want.length){ensure();const t=performance.now();while(flip==f&&want.some(i=>!faces[i].ready)&&performance.now()-t<1500)await new Promise(r=>setTimeout(r,40));if(flip!=f)return}
+ hide();rustle();settle(f.to)}
+const turn=d=>goTo((flip?.auto&&!flip.back?flip.b:cur)+d);
+const visible=()=>(two?[2*cur-1,2*cur]:[cur]).filter(i=>i>=0&&i<=LAST).map(i=>faces[i]);
+
+/* ---------- Pointer: corners turn pages, everything else colors ---------- */
+function hit(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,X=spine(),u=(x-X)/pw,v=(y-oy)/ph;return{x,y,u,v}}
+function zone({u,v}){const z=.15,low=v>1-z*.75&&v<1.05,up=v<z*.75&&v>-.05,c=low||up;
+ if(v<-.06||v>1.06)return 0;const R=cur<last(),L=cur>0;
+ if(R&&u>0&&u<1.12&&((c&&u>1-z)||u>1||cur==0))return 1;
+ if(L&&(two?(u<0&&u>-1.12&&((c&&u<-1+z)||u<-1||cur==last())):(u>-.15&&((c&&u<z)||u<0||cur==last())&&u<1)))return-1;return 0}
+function faceAt({u,v}){if(v<0||v>=1)return;const i=two?(u>=0&&u<1?2*cur:u<0&&u>=-1?2*cur-1:-1):(u>=0&&u<1?cur:-1),f=faces[i];if(!f||!f.color||!f.ready)return;return{f,x:(u<0?u+1:u)*W,y:v*H}}
+let drag=null;
+cv.onpointerdown=e=>{if(!e.isPrimary||e.button>0)return;if(flip?.auto){finish();ui();draw()}const h=hit(e),z=zone(h);cv.setPointerCapture(e.pointerId);
+ if(z){hide();flip={a:cur,b:cur+z,p:z>0?0:1,to:z>0?1:0};drag={x:h.x,z,m:0,t:e.timeStamp,want:flip.p};const run=()=>{if(!drag)return;flip.p+=(drag.want-flip.p)*.3;render();requestAnimationFrame(run)};requestAnimationFrame(run);return}
+ const a=faceAt(h);if(a){startStroke(a.f,a.x,a.y);hide()}};
+cv.onpointermove=e=>{if(!e.isPrimary)return;const h=hit(e);
+ if(drag){drag.m=Math.max(drag.m,Math.abs(h.x-drag.x));drag.dx=h.x-drag.x;if(drag.m>5)drag.want=pFor(Math.max(-1,Math.min(1,h.u)));return}
+ if(stroke){const s=stroke,off=two&&s.f.i%2?1:0;for(const c of e.getCoalescedEvents?.()||[e]){const q=hit(c);moveStroke((q.u+off)*W,q.v*H)}if(!e.getCoalescedEvents?.().length)moveStroke((h.u+off)*W,h.v*H);return}
+ cv.style.cursor=zone(h)?'grab':faceAt(h)?'crosshair':'default'};
+cv.onpointerup=cv.onpointercancel=e=>{if(drag){const d=drag;drag=null;const go=d.m<6||-d.dx*d.z>pw*(two?.6:.3)||(-d.dx*d.z>30&&e.timeStamp-d.t<350);if(!go){flip.to=1-flip.to;flip.back=1}else rustle();settle(flip.to)}else endStroke()};
+
+/* ---------- Controls ---------- */
+const T=[['fill','Fill','<path d="m5 12 7-7 8 8-7 7a2 2 0 0 1-3 0l-5-5a2 2 0 0 1 0-3ZM9 8 6 4M5 13h14"/>'],['crayon','Crayon','<path d="m4 20 2-6L16 4l4 4L10 18ZM6 14l4 4M13 7l4 4"/>'],['marker','Marker','<path d="M8 13V4h8v9l-2 3v4l-4-1v-3ZM8 9h8"/>'],['eraser','Eraser','<path d="m4 14 9-9 7 7-8 8H9ZM9 9l7 7M9 20h11"/>']];
+$('tools').innerHTML=T.map(t=>`<button id="t-${t[0]}" data-t="${t[0]}" aria-label="${t[1]}"><svg viewBox="0 0 24 24">${t[2]}</svg><span>${t[1]}</span></button>`).join('');
+const pal=[["Red", "#e8443a"], ["Cherry", "#b5172f"], ["Orange", "#ff9a3c"], ["Peach", "#ffc49b"], ["Yellow", "#ffd93b"], ["Gold", "#e8b100"], ["Lime", "#b8e04a"], ["Green", "#5dbb4a"], ["Forest", "#2e7d32"], ["Mint", "#a8ecc8"], ["Teal", "#1fb5a8"], ["Light Blue", "#a6dcf5"], ["Blue", "#3a7bd5"], ["Navy", "#1f3a8a"], ["Lavender", "#c9b3f2"], ["Purple", "#9b6bd3"], ["Magenta", "#d63ca8"], ["Pink", "#ff9ec4"], ["Cream", "#fff1cf"], ["Tan", "#e2b97f"], ["Brown", "#8b5a2b"], ["Chocolate", "#5a3418"], ["Gray", "#a3a3a3"], ["Black", "#3a3a3a"]],OLD={"5": "#e8443a", "13": "#b5172f", "4": "#ff9a3c", "14": "#ffc49b", "3": "#ffd93b", "15": "#e8b100", "16": "#b8e04a", "7": "#5dbb4a", "17": "#2e7d32", "18": "#a8ecc8", "19": "#1fb5a8", "8": "#a6dcf5", "9": "#3a7bd5", "20": "#1f3a8a", "21": "#c9b3f2", "10": "#9b6bd3", "22": "#d63ca8", "6": "#ff9ec4", "23": "#fff1cf", "2": "#e2b97f", "1": "#8b5a2b", "24": "#5a3418", "11": "#a3a3a3", "12": "#3a3a3a"};
+const stick=c=>`<svg viewBox="0 0 40 78" preserveAspectRatio="none"><path fill="${c}" d="M13 18 16 5Q20 1 24 5L27 18Z"/><path fill="${c}" d="M6 18H34V90H6Z"/><path d="M6 28H34M6 34H34"/></svg>`;
+$('box').innerHTML=pal.map(p=>`<button data-c="${p[1]}" aria-label="${p[0]}" title="${p[0]}">${stick(p[1])}</button>`).join('')+`<label id="mix" title="Mix your own color">${stick('url(#rb)').replace('<path','<defs><linearGradient id="rb" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="62"><stop stop-color="#ff5c39"/><stop offset=".35" stop-color="#ffd23f"/><stop offset=".65" stop-color="#3fb86a"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient></defs><path')}<input id="own" type="color" value="#00a0a0" aria-label="Mix your own color"></label>`;
+function ui(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tool));
+ let m=0;document.querySelectorAll('[data-c]').forEach(b=>{const on=b.dataset.c==color;m|=on;b.setAttribute('aria-pressed',on)});$('mix').setAttribute('aria-pressed',!m);
+ $('inside').setAttribute('aria-pressed',inside);$('size').disabled=tool=='fill';
+ const c=flip?.auto&&!flip.back?flip.b:cur,nm=i=>i>1&&i<LAST-1?i-1:0;$('prev').disabled=c<=0;$('next').disabled=c>=last();
+ const a=two?2*c-1:c,b=two?2*c:c;$('where').textContent=note||(a!=b&&nm(a)&&nm(b)?`Pictures ${nm(a)} and ${nm(b)} of ${PICS.length}`:nm(a)||nm(b)?`Picture ${nm(a)||nm(b)} of ${PICS.length}`:faces[a<0?0:Math.min(a,LAST)].n);$('print').hidden=self!==top;
+ $('viewt').textContent=two?'One page':'Two pages';const v=visible();$('undo').disabled=!undo.some(o=>v.includes(o.f));$('redo').disabled=!redo.some(o=>v.includes(o.f));$('clear').disabled=!v.some(f=>f.color)}
+let note='Drag the corner to open',mt;const hide=()=>{if(note){note='';ui()}};function say(s){note=s;ui();clearTimeout(mt);mt=setTimeout(hide,2600)}
+const step=(a,b,k)=>{const v=visible();for(let i=a.length-1;i>=0;i--)if(a[i].f.ready&&v.includes(a[i].f)){const[o]=a.splice(i,1);put(o.f,o.box,o[k]);b.push(o);changed(o.f);return}};
+$('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tool=b.dataset.t;ui()}};
+$('box').onclick=e=>{const b=e.target.closest('[data-c]');if(b){color=b.dataset.c;if(tool=='eraser')tool='crayon';ui()}};
+$('own').oninput=$('own').onclick=e=>{color=e.target.value;if(tool=='eraser')tool='crayon';ui()};
+$('size').oninput=e=>brush=+e.target.value;$('inside').onclick=()=>{inside=!inside;ui()};
+$('undo').onclick=()=>step(undo,redo,'b');$('redo').onclick=()=>step(redo,undo,'a');
+let active=2;cv.addEventListener('pointerdown',e=>{const a=faceAt(hit(e));if(a)active=a.f.i});
+const target=()=>{const v=visible().filter(f=>f.color);return v.find(f=>f.i==active)||v[v.length-1]||faces[2]};
+$('clear').onclick=()=>{const f=target();if(f?.ready&&visible().includes(f)){commit(f,[0,0,W,H],g=>g.clearRect(0,0,W,H));say(f.n+' cleared. Undo brings it back.')}};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('wave').style.opacity=sound?1:0};
+$('view').onclick=()=>{endStroke();finish();const t=target();cur=two?(cur==0?0:cur==HALF?LAST:t.i):Math.ceil(cur/2);two=!two;size();ui();arrived()};
+$('pick').onclick=()=>{$('grid').innerHTML=PICS.map((p,k)=>`<li><button data-k="${k}" class="${started.has(p[0])?'st':''}"><i style="background-position:${k%10/9*100}% ${(k/10|0)/4*100}%"></i>${k+1}. ${p[1]}</button></li>`).join('');$('all').showModal()};
+$('shut').onclick=()=>$('all').close();$('all').onclick=e=>{if(e.target==$('all'))$('all').close()};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('all').close();const i=+b.dataset.k+2;active=i;goTo(two?Math.ceil(i/2):i)};
+$('print').onclick=()=>{const f=(visible().some(f=>f.color)?target():visible()[0]);if(!f?.ready)return;const m=new Image;m.alt='';m.onload=()=>{$('paper').replaceChildren(m);setTimeout(()=>print(),50)};m.src=f.comp.toDataURL('image/png')};
+addEventListener('keydown',e=>{if(e.target.type=='range'||$('all').open)return;const z=(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z';if(z){e.preventDefault();e.shiftKey?step(redo,undo,'a'):step(undo,redo,'b')}else if(e.key=='ArrowRight')turn(1);else if(e.key=='ArrowLeft')turn(-1)});
+const ro=new ResizeObserver(size);ro.observe(cv);new MutationObserver(draw).observe(document.documentElement,{attributes:true});
+const picName=f=>(f.title||f.n).replace(/[^A-Za-z0-9 -]/g,'')+'.png';
+function saver(fn){$('save').hidden=false;$('save').onclick=()=>{const f=(visible().some(f=>f.color)?target():visible()[0]);if(f?.ready)f.comp.toBlob(b=>fn(picName(f),b))}}
+if(window.claude?.use)claude.use('downloads').then(d=>d&&saver(async(n,b)=>{try{await d.save({filename:n,data:b})}catch{say('The picture was not saved.')}})).catch(()=>{});
+else if(self===top)saver((n,b)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)});
+{const h=/^#p(\d+)$/.exec(location.hash),k=h?PICS.findIndex(p=>p[0]==h[1]):-1,i=k>=0?k+2:Math.min(LAST,+ls('beary-page')||0);cur=two?Math.ceil(i/2):i;if(cur)note=''}
+ui();size();
+(async()=>{try{await Promise.race([Promise.all([document.fonts.load('40px "Luckiest Guy"'),document.fonts.load('600 40px Fredoka')]),new Promise(r=>setTimeout(r,2500))])}catch{}
+ await ensure();window.bookReady=1;for(const i of[0,LAST])if(!faces[i].ready)try{await buildFace(faces[i])}catch{}draw()})();
+</script></body></html>

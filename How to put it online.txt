@@ -1,0 +1,38 @@
+BEARY HAPPY COLORS - HOW TO PUT IT ONLINE
+
+This folder is the whole coloring book website. It needs no Claude account
+and no special software. Keep all the files and folders together.
+
+Easiest way (free, about 5 minutes):
+1. Go to netlify.com and make a free account.
+2. Choose "Add new site" then "Deploy manually".
+3. Drag this whole folder onto the page.
+4. Netlify gives you a web address. Open it to check the book works.
+5. Optional: in Site settings, change the name or connect your own domain.
+
+Other places that also work: Cloudflare Pages, GitHub Pages, or any
+web host where you can upload files.
+
+Selling it:
+- Sell access on Etsy, Gumroad, Shopify or Payhip as a digital product.
+- After purchase, customers get your web address (put it in a PDF or the
+  delivery message).
+- Note: anyone who has the address can open it. To limit that, use a
+  host or platform with password protection (for example Netlify's
+  password feature on paid plans), or give each buyer a password.
+
+What customers can do:
+- Turn the pages like a real book: drag a corner, or use the arrows.
+- Pick any of the 50 pictures from "All pictures".
+- Tap a space to fill it, or draw with the crayon or marker, in 24 colors
+  or any color they mix.
+- Undo, redo, erase, or clear a page.
+- Save their picture as an image, or print it.
+- Their coloring is saved in their own browser.
+
+Replacing the first version of the website?
+- Upload this whole folder in place of the old one, at the same web address.
+  Pictures people already colored there will carry over.
+
+The book has to be online to work. Opening index.html straight from your
+computer will show the book without its pictures.
